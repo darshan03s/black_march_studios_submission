@@ -303,44 +303,75 @@ export class LocalAuthService {
     await this.sessionStoreService.clearByUserId(user.id);
   }
 
+  // async sendChangeEmailCode(newEmail: string, password: string) {
+  //   const email = this.cls.get('user.email');
+  //   if (newEmail === email) {
+  //     throw new CustomHttpException(
+  //       'New email is the same as the current email',
+  //       HttpErrorCode.CONFLICT
+  //     );
+  //   }
+  //   const invalidPasswordError = new CustomHttpException(
+  //     'Password is incorrect',
+  //     HttpErrorCode.INVALID_CREDENTIALS
+  //   );
+  //   const user = await this.validateUserByEmail(email, password).catch(() => {
+  //     throw invalidPasswordError;
+  //   });
+  //   if (!user) {
+  //     throw invalidPasswordError;
+  //   }
+  //   const userByNewEmail = await this.userService.getUserByEmail(newEmail);
+  //   if (userByNewEmail) {
+  //     throw new ConflictException('New email is already registered');
+  //   }
+  //   const code = getRandomString(6);
+  //   const token = await this.jwtService.signAsync(
+  //     { email, newEmail, code },
+  //     { expiresIn: this.baseConfig.emailCodeExpiresIn }
+  //   );
+  //   if (this.baseConfig.enableEmailCodeConsole) {
+  //     console.info('Change Email Verification code: ', '\x1b[34m' + code + '\x1b[0m');
+  //   }
+  //   const emailOptions = await this.mailSenderService.sendEmailVerifyCodeEmailOptions({
+  //     title: 'Change Email verification',
+  //     message: `Your verification code is ${code}, expires in ${this.baseConfig.emailCodeExpiresIn}.`,
+  //   });
+  //   await this.mailSenderService.sendMail({
+  //     to: newEmail,
+  //     ...emailOptions,
+  //   });
+  //   return { token };
+  // }
   async sendChangeEmailCode(newEmail: string, password: string) {
-    const email = this.cls.get('user.email');
-    if (newEmail === email) {
-      throw new CustomHttpException(
-        'New email is the same as the current email',
-        HttpErrorCode.CONFLICT
-      );
-    }
-    const invalidPasswordError = new CustomHttpException(
-      'Password is incorrect',
-      HttpErrorCode.INVALID_CREDENTIALS
-    );
-    const user = await this.validateUserByEmail(email, password).catch(() => {
-      throw invalidPasswordError;
-    });
-    if (!user) {
-      throw invalidPasswordError;
-    }
-    const userByNewEmail = await this.userService.getUserByEmail(newEmail);
-    if (userByNewEmail) {
-      throw new ConflictException('New email is already registered');
-    }
-    const code = getRandomString(6);
-    const token = await this.jwtService.signAsync(
-      { email, newEmail, code },
-      { expiresIn: this.baseConfig.emailCodeExpiresIn }
-    );
-    if (this.baseConfig.enableEmailCodeConsole) {
-      console.info('Change Email Verification code: ', '\x1b[34m' + code + '\x1b[0m');
-    }
-    const emailOptions = await this.mailSenderService.sendEmailVerifyCodeEmailOptions({
-      title: 'Change Email verification',
-      message: `Your verification code is ${code}, expires in ${this.baseConfig.emailCodeExpiresIn}.`,
-    });
-    await this.mailSenderService.sendMail({
-      to: newEmail,
-      ...emailOptions,
-    });
-    return { token };
-  }
+   const email = this.cls.get('user.email');
+   if (newEmail === email) {
+     throw new CustomHttpException(
+       'New email is the same as the current email',
+       HttpErrorCode.CONFLICT
+     );
+   }
+   const invalidPasswordError = new CustomHttpException(
+     'Password is incorrect',
+     HttpErrorCode.INVALID_CREDENTIALS
+   );
+   const user = await this.validateUserByEmail(email, password).catch(() => {
+     throw invalidPasswordError;
+   });
+   if (!user) {
+     throw invalidPasswordError;
+   }
+   const userByNewEmail = await this.userService.getUserByEmail(newEmail);
+   if (userByNewEmail) {
+     throw new ConflictException('New email is already registered');
+   }
+   // Directly update the email without sending a verification email
+   const currentUser = this.cls.get('user');
+   await this.prismaService.txClient().user.update({
+     where: { id: currentUser.id, deletedTime: null, deactivatedTime: null },
+     data: { email: newEmail },
+   });
+   await this.sessionStoreService.clearByUserId(currentUser.id);
+   return { token: '' };
+ }
 }
