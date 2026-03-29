@@ -1,6 +1,6 @@
 # Web Developer Test Submission
 
-[![Watch the demo](https://res.cloudinary.com/dqzusd5rw/image/upload/v1774811648/4b504b86-c6c2-44b6-a03e-536cd2d3f929.png)](https://res.cloudinary.com/dqzusd5rw/video/upload/v1774811547/demo_kmtfqn.webm)
+[![Watch the demo](https://res.cloudinary.com/dqzusd5rw/image/upload/v1774819406/d7eb0710-61fc-438e-9695-4891ce361a8f.png)](https://res.cloudinary.com/dqzusd5rw/video/upload/v1774819578/demo2_gtbyxn.webm)
 
 ---
 
