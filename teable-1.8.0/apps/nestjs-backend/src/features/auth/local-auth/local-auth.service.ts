@@ -351,16 +351,6 @@ export class LocalAuthService {
        HttpErrorCode.CONFLICT
      );
    }
-   const invalidPasswordError = new CustomHttpException(
-     'Password is incorrect',
-     HttpErrorCode.INVALID_CREDENTIALS
-   );
-   const user = await this.validateUserByEmail(email, password).catch(() => {
-     throw invalidPasswordError;
-   });
-   if (!user) {
-     throw invalidPasswordError;
-   }
    const userByNewEmail = await this.userService.getUserByEmail(newEmail);
    if (userByNewEmail) {
      throw new ConflictException('New email is already registered');

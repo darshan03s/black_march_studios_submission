@@ -24,7 +24,6 @@ import { useEffect, useState } from 'react';
 
 export function ChangeEmailDialog({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation('common');
-  const [currentPassword, setCurrentPassword] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [error, setError] = useState('');
   const { user } = useSession();
@@ -32,7 +31,7 @@ export function ChangeEmailDialog({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setError('');
-  }, [currentPassword, newEmail]);
+  }, [newEmail]);
 
   const {
     mutate: changeEmailMutation,
@@ -81,20 +80,6 @@ export function ChangeEmailDialog({ children }: { children: React.ReactNode }) {
         </DialogHeader>
         <div className="space-y-2">
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground" htmlFor="currentPassword">
-              {t('settings.account.changeEmail.current')}
-            </Label>
-            <Input
-              className="h-7"
-              id="currentPassword"
-              autoComplete="current-password"
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              aria-autocomplete="inline"
-            />
-          </div>
-          <div className="space-y-1">
             <Label className="text-xs text-muted-foreground" htmlFor="newEmail">
               {t('settings.account.changeEmail.new')}
             </Label>
@@ -112,7 +97,7 @@ export function ChangeEmailDialog({ children }: { children: React.ReactNode }) {
         <Button
           className="w-full"
           size={'sm'}
-          onClick={() => changeEmailMutation({ email: newEmail, password: currentPassword })}
+          onClick={() => changeEmailMutation({ email: newEmail, password: '' })}
           disabled={changeEmailLoading || isSuccess}
         >
           {changeEmailLoading && <Spin className="size-4" />}
