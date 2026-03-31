@@ -277,27 +277,18 @@ export class LocalAuthService {
     await this.sessionStoreService.clearByUserId(userId);
   }
 
-  async changeEmail(email: string, token: string, code: string) {
+  async changeEmail(email: string) {
     const currentEmail = this.cls.get('user.email');
-    const {
-      code: _code,
-      email: _currentEmail,
-      newEmail,
-    } = await this.jwtService
-      .verifyAsync<{ email: string; code: string; newEmail: string }>(token)
-      .catch(() => {
-        throw new CustomHttpException(
-          'Verification code is invalid',
-          HttpErrorCode.INVALID_CAPTCHA
-        );
-      });
-    if (newEmail !== email || _currentEmail !== currentEmail || _code !== code) {
-      throw new CustomHttpException('Verification code is invalid', HttpErrorCode.INVALID_CAPTCHA);
+    if (currentEmail === email) {
+      throw new CustomHttpException(
+        'New email is the same as the current email',
+        HttpErrorCode.CONFLICT
+      );
     }
     const user = this.cls.get('user');
     await this.prismaService.txClient().user.update({
       where: { id: user.id, deletedTime: null, deactivatedTime: null },
-      data: { email: newEmail },
+      data: { email: email },
     });
     // clear session
     await this.sessionStoreService.clearByUserId(user.id);
