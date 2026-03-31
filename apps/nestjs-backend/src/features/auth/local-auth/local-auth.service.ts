@@ -1,12 +1,5 @@
 /* eslint-disable sonarjs/no-duplicate-string */
-import {
-  BadRequestException,
-  ConflictException,
-  HttpException,
-  HttpStatus,
-  Injectable,
-  Logger,
-} from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { generateUserId, getRandomString, HttpErrorCode } from '@teable/core';
 import { PrismaService } from '@teable/db-main-prisma';
@@ -292,46 +285,5 @@ export class LocalAuthService {
     });
     // clear session
     await this.sessionStoreService.clearByUserId(user.id);
-  }
-
-  async sendChangeEmailCode(newEmail: string, password: string) {
-    const email = this.cls.get('user.email');
-    if (newEmail === email) {
-      throw new CustomHttpException(
-        'New email is the same as the current email',
-        HttpErrorCode.CONFLICT
-      );
-    }
-    const invalidPasswordError = new CustomHttpException(
-      'Password is incorrect',
-      HttpErrorCode.INVALID_CREDENTIALS
-    );
-    const user = await this.validateUserByEmail(email, password).catch(() => {
-      throw invalidPasswordError;
-    });
-    if (!user) {
-      throw invalidPasswordError;
-    }
-    const userByNewEmail = await this.userService.getUserByEmail(newEmail);
-    if (userByNewEmail) {
-      throw new ConflictException('New email is already registered');
-    }
-    const code = getRandomString(6);
-    const token = await this.jwtService.signAsync(
-      { email, newEmail, code },
-      { expiresIn: this.baseConfig.emailCodeExpiresIn }
-    );
-    if (this.baseConfig.enableEmailCodeConsole) {
-      console.info('Change Email Verification code: ', '\x1b[34m' + code + '\x1b[0m');
-    }
-    const emailOptions = await this.mailSenderService.sendEmailVerifyCodeEmailOptions({
-      title: 'Change Email verification',
-      message: `Your verification code is ${code}, expires in ${this.baseConfig.emailCodeExpiresIn}.`,
-    });
-    await this.mailSenderService.sendMail({
-      to: newEmail,
-      ...emailOptions,
-    });
-    return { token };
   }
 }
