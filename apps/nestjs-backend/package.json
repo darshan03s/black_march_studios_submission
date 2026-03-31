@@ -33,7 +33,7 @@
   "scripts": {
     "build": "nest build",
     "clean": "rimraf ./out ./coverage ./main ./dist ./tsconfig.tsbuildinfo ./node_modules/.cache",
-    "dev": "nest start --webpackPath ./webpack.dev.js -w",
+    "dev": "NODE_OPTIONS=--max-old-space-size=2048 nest start --webpackPath ./webpack.dev.js -w",
     "start": "nest start",
     "check-dist": "es-check -v",
     "start-debug": "nest start --webpackPath ./webpack.dev.js --debug -w",
